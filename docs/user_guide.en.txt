@@ -1,0 +1,469 @@
+s3d_desktop: user guide
+=======================
+
+This file is in the docs folder next to the program. The same guide is available in Russian
+(user_guide.ru.txt) and Ukrainian (user_guide.ua.txt).
+
+Contents:
+  1. What it is and what you get
+  2. What you need beforehand
+  3. Installation
+  4. Checking the state
+  5. Changing settings
+  6. Updating the program
+  7. Backups and restore
+  8. Uninstalling
+  9. If something goes wrong
+  10. Good to know
+
+
+1. What it is and what you get
+------------------------------
+s3d_desktop sets up access to your indexd (storage on the Sia network) on a Windows computer through
+the s3d and rclone programs. You answer the wizard's questions, and it does the rest. You can choose
+which s3d to install: fork (s3d MainQuestion/s3d-smart-autopilot with the Smart modes, for an indexd
+of the same author) or upstream (the original s3d SiaFoundation/s3d, for the official indexd, for
+example sia.storage). After installation you have:
+  - the S3dService service: s3d, an S3 gateway to your indexd;
+  - the RcloneMountService service: the storage (bucket) appears in Explorer as a drive, for example S:;
+  - the "Rclone Sync Task" task (optional): copies a chosen folder into the bucket on a schedule;
+  - the "S3d Backup Task" task: makes a copy of the s3d.db database once a day;
+  - a schedule of database snapshots on the Sia network: once a day.
+
+Program commands (all are run in PowerShell as administrator):
+  s3d_desktop.exe install            installation and changing settings
+  s3d_desktop.exe install --restore  installation with restoring the database from a snapshot on the network
+  s3d_desktop.exe check              check the state (with the --fix and --snapshots keys)
+  s3d_desktop.exe uninstall          remove the services, tasks and the program
+  s3d_desktop.exe version            program version
+Any command can be followed by --lang en, --lang ru or --lang ua: the language for one run.
+
+Where things are after installation (default paths):
+  C:\Program Files\s3d_desktop\             the s3d_desktop.exe program and the docs folder with these guides
+  C:\ProgramData\s3d_desktop\               program settings (s3d_desktop.yml) and logs
+                                            (s3d_desktop.log, installation.log)
+  C:\s3d\                                   s3d.exe and s3d.yml
+  C:\s3d\data\                              the s3d.db database, upload queue, s3d log
+  C:\rclone\                                rclone.exe, rclone.conf (S3 keys), rclone logs
+  D:\Backup_s3d\                            database backups
+Any of these folders except C:\ProgramData\s3d_desktop can be chosen during installation.
+
+
+2. What you need beforehand
+---------------------------
+  - Windows 10 or Windows Server 2016 or newer, 64-bit. PowerShell started as administrator.
+  - Internet: about 40 MB are downloaded during installation (s3d and rclone, with checksum
+    verification).
+  - WinFsp (needed for the drive). If it is missing, the wizard offers to install it.
+  - An account in your indexd and the indexd address with http:// or https:// and the port (for
+    upstream, s3d offers https://sia.storage by default).
+  - Access to the indexd web interface in a browser: at the first sign-in you need to approve the
+    app connection.
+  - A "K of N" redundancy scheme (K: how many shards are needed to recover a file, N: how many shards in
+    total). Find out which scheme your indexd allows: there must be at least N hosts with contracts.
+    For fork the wizard offers 3 of 5, for upstream 10 of 30 (why: see 3.4). It warns if the scheme
+    does not pass the standard indexd policy, but it does not know the policy of your indexd.
+
+
+3. Installation
+---------------
+3.1. Starting
+Open PowerShell as administrator, go to the folder with s3d_desktop.exe and run:
+
+    .\s3d_desktop.exe install
+
+If the file was downloaded and Windows blocks it: Get-ChildItem . | Unblock-File
+
+Until you answer y to "Continue?" (it comes after the summary), the wizard only reads and changes
+nothing. Any n answer and Ctrl+C before that point are safe.
+
+3.2. Program language
+The first question is "Language / Язык / Мова": 1 English, 2 Русский, 3 Українська. The choice is
+saved in s3d_desktop.yml (language: en, ru or ua) and applies to the questions, the check and the
+logs. Messages of s3d, rclone and Windows itself remain in English.
+
+3.3. How to answer the questions
+  - Enter accepts the value in square brackets.
+  - Yes/no questions look like this: (y/n) [n]. The brackets hold the default answer; type y (yes) or
+    n (no).
+  - The "-" sign clears a value offered by default (for example, a path inside the bucket or a speed
+    limit).
+  - There is an explanation line above each question.
+
+3.4. The wizard's questions
+Folders:
+  Program folder                     [C:\Program Files\s3d_desktop]. The service runs the program FROM
+                                     HERE: do not delete or move this folder. Choose a folder outside
+                                     a user profile.
+  s3d folder                         [C:\s3d]
+  s3d data folder                    [C:\s3d\data]
+  rclone folder                      [C:\rclone]
+  Backup folder                      [D:\Backup_s3d]; accessible only to SYSTEM and administrators.
+s3d:
+  s3d source                         1 = fork, 2 = upstream (a word works too). On a clean install
+                                     [1]; on a repeated run the saved choice is offered.
+  S3 API address                     [127.0.0.1:8000]; 127.0.0.1 means "only on this computer"
+  Admin API address                  [127.0.0.1:8001]; must differ from the S3 API address
+  S3 user name                       [s3user]
+  Bucket name                        required: 3-63 characters, lowercase Latin letters, digits,
+                                     hyphen, dot. For example photos.
+Redundancy:
+  K (how many shards are needed)     [3] for fork, [10] for upstream
+  N (how many shards in total)       [5] for fork, [30] for upstream; must be greater than K, the N/K
+                                     ratio from 1.5 to 4, at most 256
+Drive:
+  Drive letter                       [S:]
+  Path inside the bucket             empty = the whole bucket; example photos/2026
+  Drive speed limit                  empty (Enter) = no limit; otherwise a number with the letter K, M
+                                     or G (for example 10M). A number without a letter is not accepted.
+Sync (if you do not need it, enter "-" in the source folder question):
+  Source folder                      [D:\nas]
+  Path inside the bucket             empty = bucket root
+  Daily sync time                    [01:00]
+  Repeat every N hours               [6]; 0 = once a day
+  Speed limit                        empty (Enter) = no limit; for example 10M
+  Delete files in the bucket that are not in the source folder? (y/n) [y]
+                                     WARNING: y makes the bucket an exact copy of the folder (extra
+                                     files in the bucket are deleted). n only adds and updates files.
+  Make a database snapshot on the network after each sync? (y/n) [y]
+  How many snapshots to keep         [7]
+Database backups:
+  Daily backup time                  [03:00]
+  How many backups to keep           [14]
+Admin API password (asked only if the s3d.yml file is going to be written):
+  Enter = generate. The password is shown on screen ONCE and is written only to s3d.yml. If you set
+  your own, it is entered without echo, twice.
+
+The scheme for upstream. At startup the original s3d requires the probability of recovering a file
+to be at least 99.99% (with each shard available with probability 0.75). So the 3 of 5 scheme will
+not start with it: for upstream the wizard always offers 10 of 30 (10 data and 20 parity), even if
+the old s3d.yml holds another scheme, and rejects weak schemes. By the program's calculation the
+smallest N is 12 for K=3, 14 for K=4, 16 for K=5, 17 for K=6, 21 for K=8 and 25 for K=10. For K=1 and
+K=2 no scheme fits. The larger N is, the more space is used on the network (N/K times the size of the
+data) and the more hosts with contracts your indexd needs.
+
+After the questions the wizard shows a summary. Check it and answer "Continue?": y.
+
+3.5. Signing in to indexd (s3d login)
+If s3d has no sign-in yet, the wizard starts s3d login, and s3d asks the next questions itself:
+  - Indexer URL: for fork enter the address of your indexd explicitly (do not just press Enter on the
+    value in brackets). For upstream and sia.storage the default https://sia.storage is fine.
+  - Recovery phrase (12 words): empty = s3d creates a new one. WRITE IT DOWN ON PAPER. It is stored
+    nowhere, and without it access to the data cannot be restored. Enter it only in the s3d window and
+    never send it to anyone.
+  - s3d shows a link. Open it in a browser and approve the app connection before the link expires. In
+    your own indexd this means creating a connect key: paste it and press Accept. In sia.storage sign
+    in to your account if asked and approve the connection; on the free plan the number of connected
+    apps is limited.
+  - To "Did you write down the recovery phrase?" answer y only if you really did.
+If you are already signed in, this step is skipped.
+
+3.6. Keys, services, tasks, final check
+  - The wizard creates an S3 user and a key pair and writes them to rclone.conf. The keys are shown on
+    screen ONCE and are not written to the logs: save them if you need them.
+  - The s3d.yml and rclone.conf files contain secrets: only SYSTEM and administrators can access them.
+  - The wizard creates and starts the services, creates the sync and backup tasks and enables the
+    schedule of snapshots on the network.
+  - At the end a "Operation check" block is printed with the marks [OK], [NO], [!], [--] (section 4)
+    and a result. If something did not pass ([NO]), the service is not rolled back: fix the cause (it
+    is printed above) and run install again, it will continue from that place.
+  - If the installation was interrupted, just run install again: a repeated run is safe.
+
+3.7. Manual check
+Substitute your own drive letter, bucket name and rclone folder:
+
+    Set-Content S:\hello.txt "test"
+    Start-Sleep 15
+    C:\rclone\rclone.exe --config C:\rclone\rclone.conf ls IndexD_s3d:photos
+
+The file should appear in the list (writing goes through the rclone cache, so a pause is needed).
+
+Checking sync (if it is configured); it changes nothing in the bucket:
+
+    & "C:\Program Files\s3d_desktop\s3d_desktop.exe" sync run --dry-run
+
+A real run through the scheduler: schtasks /Run /TN "Rclone Sync Task". The result is written to the
+sync-last.json file in the rclone folder. rclone skips files younger than 30 minutes.
+
+
+4. Checking the state
+---------------------
+At any time:
+
+    & "C:\Program Files\s3d_desktop\s3d_desktop.exe" check
+
+check changes nothing (except when you yourself agree to fix the services) and prints no secrets. It
+checks the s3d source (a line like "s3d source: upstream (v0.3.0)"), files, services, ports, the
+connection to the storage, the drive, the redundancy scheme, sync, backups and snapshots on the
+network. For upstream the redundancy scheme is checked by s3d itself at startup: check shows a [--]
+line for it ("a successful service start means the scheme was accepted"). The latest backup is taken
+from the current backup folder; if there are no backups there, the line is [--].
+
+Marks at the start of lines:
+  [OK]  everything is fine
+  [NO]  the check did not pass (the cause and the last log lines are printed above)
+  [!]   a warning: worth your attention
+  [--]  not checked (for example, the service is stopped or there are no administrator rights)
+Result: "All checks passed.", "There are warnings: N. No critical errors." or "Failed checks: N". If
+there is a [NO], the program exits with code 1.
+
+Keys:
+  --fix        fix stopped or deleted services right away, without asking
+  --no-fix     report only, offer nothing
+  --snapshots  additionally read the list of snapshots on the network and show the newest one
+If services are stopped or deleted, check offers to start them or create them again.
+
+Useful manual commands:
+
+    Get-Service S3dService, RcloneMountService
+    Get-Content C:\ProgramData\s3d_desktop\s3d_desktop.log -Tail 30 -Encoding UTF8
+    schtasks /Query /TN "Rclone Sync Task" /V /FO LIST
+
+Manage the services only from PowerShell started as administrator. Restarting the services:
+
+    Restart-Service RcloneMountService        (the drive only)
+    Restart-Service S3dService -Force         (s3d; the drive stops together with it)
+
+The -Force key is required: the drive depends on s3d. After restarting s3d, start the drive by hand:
+Start-Service RcloneMountService.
+
+
+5. Changing settings
+--------------------
+There is no separate command: settings are changed by running install again.
+
+    & "C:\Program Files\s3d_desktop\s3d_desktop.exe" install
+
+The wizard finds the installed services, offers the previous values (Enter = keep) and re-creates
+nothing without your answer. Data, keys and the indexd sign-in are not touched. Nothing changes before
+"Continue?": you can answer n and start over. If you changed any answers, the wizard shows a
+"was → will be" list and asks "Apply the changes? (y/n) [n]": answer y to apply.
+
+What to change where:
+  Program language            the first install question.
+  Drive letter, path in the   install: the new value, "Apply the changes?" y; to "Restart
+  bucket, drive speed         RcloneMountService now?" answer y.
+  Sync (folder, path, time,   install; to "Re-create the task?" answer y. To turn sync off, enter "-"
+  repeat, limit)              in the source folder; delete the task itself by hand:
+                              schtasks /Delete /TN "Rclone Sync Task" /F
+  Backup time and number of   install; to "Re-create the S3d Backup Task task?" answer y.
+  backups, snapshots
+  S3 API and admin API        install; to "Replace s3d.yml?" answer y (a NEW admin API password will
+  addresses, K of N scheme    be created, shown once). The wizard restarts the services itself.
+  s3d source (fork or         install: the first question of the s3d group. To "Replace s3d.exe?" and
+  upstream)                   "Replace s3d.yml?" answer y: upstream does not accept the fork's keys
+                              in s3d.yml. For upstream the K of N scheme is checked again (10 of 30
+                              is offered).
+  New S3 keys                 to "Create a new key pair and replace the record?" answer y; the keys
+                              are shown once.
+  Bucket name, S3 user        not changed through install: remove the installation first (section 8).
+  s3d, rclone or data folder  moving is not supported: install creates new folders, old data is not
+                              moved.
+
+Important about changing the K of N scheme: if the s3d.yml file is not replaced (answer n), it keeps
+the old scheme, and the summary has a line "your answers K=…, N=… are not applied". How s3d behaves
+with already uploaded data after the scheme changes is decided by s3d itself, so do not change the
+scheme without need on an installation that holds data.
+
+Changing the s3d source. The s3d.db database holds the app key and the address of the indexd you signed
+in to. Changing the source does not change that: fork on your indexd and upstream on sia.storage are
+different storages. To move to another indexd, install s3d with a new data folder (a new database and
+a new sign-in) and do not delete the old database. The question "Replace s3d.exe?" is always asked
+when the source changes; answer n keeps the previous file. If with upstream you keep the fork's s3d.yml
+(answer n), the service will not start. On an installation that holds data, do not change the source
+without need.
+
+The s3d profile (for advanced users, fork only): the wizard also writes upload threads, timeouts,
+buffer size and upload modes to s3d.yml. They can be changed by editing s3d.yml as administrator (for example,
+sia.upload.smart.uploadThreads) and restarting s3d. When s3d.yml is replaced later through install,
+these values are kept. For upstream the wizard writes only diskUsageLimit, uploadThreads (4),
+dataShards and parityShards: s3d does not start with a key it does not know.
+
+
+6. Updating the program
+-----------------------
+Run install with the NEW s3d_desktop.exe (from any folder). Keep the same program folder (it is
+offered by default). To "Replace s3d_desktop.exe?" answer y: the wizard itself stops the services,
+replaces the file, starts the services again and waits until they are ready. If a sync is running at
+that moment, it is interrupted (the result is recorded as "interrupted") and starts again on schedule.
+Answer n keeps the previous program.
+
+s3d.exe and rclone.exe are updated the same way: if the version in the folder differs from the
+offered one, the wizard asks "Replace?". If the version is the same, there is no question.
+
+
+7. Backups and restore
+----------------------
+7.1. What is saved
+The s3d.db database holds the list of your buckets and files and the app key. The data itself is on
+the Sia network, but without the database you cannot find your files in it. So there are two layers
+of protection:
+  1. Local backup: the "S3d Backup Task" task puts a backup-YYYYMMDD-HHMMSS folder with the s3d.db
+     database, the s3d.yml file and a description into the backup folder every day at the chosen time.
+     The last N backups are kept. To make a backup by hand:
+         & "C:\Program Files\s3d_desktop\s3d_desktop.exe" backup run
+  2. Database snapshots on the Sia network: s3d saves the database state to the network once a day
+     (the last N are kept); in addition, a snapshot is made after each successful sync (no more often
+     than once in 20 hours) if you enabled that. The list of snapshots: check --snapshots.
+Keep database copies SEPARATELY from this computer: they contain secrets, and on the same disk they will
+not protect you from losing it.
+
+What is not in a backup or snapshot: files uploaded after it was made, and the upload queue (the
+uploads folder). Between snapshots you can lose up to a day of work.
+
+7.2. Restore with the wizard (recommended)
+You need: the indexd address, the recovery phrase (12 words; entered only in the s3d window) and access
+to the indexd web interface to approve the app connection.
+  - On a new computer run the usual install and to "Restore the database from a snapshot?
+    (y/n) [n]" answer y.
+  - On a computer that already has an installation: s3d_desktop.exe install --restore.
+The wizard asks the usual questions, then stops the services, renames the data folder to
+data.old-YYYYMMDD-HHMM (deleting nothing) and starts the restore: s3d asks for the indexd address and
+the recovery phrase, shows a link for approval and a list of snapshots (number 1 is the newest). After
+that the wizard returns the S3 keys and the snapshot schedule, starts the services and checks that
+everything works.
+
+If the restore failed (interrupted or approval did not come), the services stay stopped and are set to
+manual start (so that after a Windows reboot they do not create an empty database), and the previous
+data folder is untouched. Run install --restore again.
+
+After the restore check: Get-ChildItem S:\ and check. Files added after the snapshot will not come
+back in the list. Unsent files stay intact in the data.old-...\uploads folder under service names
+(file names were kept in the database): you can copy them to the drive under the right name:
+    cmd /c copy /Y "C:\s3d\data.old-YYYYMMDD-HHMM\uploads\<name>.obj" S:\<new name>
+When you are sure everything needed is in place, the data.old-... folder can be deleted.
+
+7.3. Restore from a local backup
+Suitable if the disk with the backups is intact. Pick the newest backup-YYYYMMDD-HHMMSS folder:
+
+    Stop-Service RcloneMountService
+    Stop-Service S3dService
+    New-Item -ItemType Directory C:\s3d\db.old
+    Move-Item C:\s3d\data\s3d.db* C:\s3d\db.old
+    Copy-Item D:\Backup_s3d\backup-YYYYMMDD-HHMMSS\s3d.db C:\s3d\data\s3d.db
+    Start-Service S3dService
+    Start-Service RcloneMountService
+
+Leave the other files of the data folder (uploads) in place. Then run check and Get-ChildItem S:\. If
+the s3d.yml file is lost too, it is in the same backup folder. A backup returns the database to the
+moment of the backup.
+
+
+8. Uninstalling
+---------------
+8.1. What cannot be undone
+  - Files in the bucket (on the Sia network) are NOT affected by uninstalling the program. But access
+    to them depends on the s3d.db database and on the recovery phrase. Without the database (and
+    without a backup or snapshot) the list of files cannot be recovered, and the recovery phrase alone
+    does not bring back the list of buckets.
+  - Everything not yet sent to the network is in the data folder: after it is deleted, it is lost.
+  - The S3 keys are in rclone.conf. If you only want to change settings, you do not need to delete
+    anything (section 5).
+
+8.2. Before uninstalling
+Send everything still held in the buffer to the network. In the s3d folder, with the services running:
+
+    cd C:\s3d
+    .\s3d.exe flush
+
+and wait for it to finish. Make sure you have the recovery phrase written down.
+
+8.3. The uninstall command
+
+    & "C:\Program Files\s3d_desktop\s3d_desktop.exe" uninstall
+
+The program shows what it found and asks "Delete? (y/n) [n]" (the --yes key deletes without asking).
+Without administrator rights there is a line "Windows confirmation will be needed." above the
+question, and after y a new window opens. It deletes only what it created itself: the S3dService and
+RcloneMountService services, the "Rclone Sync Task" and "S3d Backup Task" tasks, the program file and
+its folder. If the command is run from the program folder, the continuation opens in a second window
+(the program cannot delete the folder it runs from); after the second window is closed, the first one
+shows the result.
+
+NOT deleted: C:\ProgramData\s3d_desktop (settings and logs), s3d.exe, s3d.yml, the s3d.db database and
+data, rclone.exe, rclone.conf, logs, WinFsp, the backup folder, and the data on the Sia network. A
+repeated install after uninstall finds these settings and data.
+
+8.4. Deleting data by hand (only if you are sure)
+By this point the services must already be removed by the uninstall command. Delete s3d.db last, and
+only if you are sure that neither the database nor a backup or snapshot is needed:
+
+    Remove-Item -Recurse -Force C:\s3d\data               # s3d.db database, queue, s3d log
+    Remove-Item -Force C:\s3d\s3d.exe, C:\s3d\s3d.yml      # s3d and its settings (admin API password)
+    Remove-Item -Recurse -Force C:\rclone                  # rclone, rclone.conf (keys), logs
+    Remove-Item -Recurse -Force C:\ProgramData\s3d_desktop # program settings and logs
+
+Do not delete the whole C:\s3d folder if something else is stored in it. Delete the backup folder only
+if you do not need the backups. The app connection in your indexd can be revoked in its web
+interface. WinFsp is removed in "Settings - Apps".
+
+8.5. If uninstall is not available
+The order matters: first tasks and services, then files.
+
+    schtasks /End /TN "Rclone Sync Task"
+    schtasks /Delete /TN "Rclone Sync Task" /F
+    schtasks /End /TN "S3d Backup Task"
+    schtasks /Delete /TN "S3d Backup Task" /F
+    Stop-Service RcloneMountService
+    Stop-Service S3dService
+    sc.exe delete RcloneMountService
+    sc.exe delete S3dService
+    Remove-Item -Recurse -Force "C:\Program Files\s3d_desktop"
+
+"not found" or "not running" errors are not a problem. Stopping s3d and the drive can take up to 30
+seconds or more: do not kill the processes by hand. If services with these names were not created by
+this program (for example, through nssm), do not delete them: check with sc.exe qc S3dService that
+BINARY_PATH_NAME contains s3d_desktop.exe.
+
+
+9. If something goes wrong
+--------------------------
+First run check and read the lines with [NO] and [!]: they name the cause.
+
+Common cases:
+  - "Administrator rights are required" or access denied: start PowerShell as administrator.
+  - The drive did not appear or cannot be read: check shows the cause. Restart-Service
+    RcloneMountService often helps. If you recently changed the S3 keys or rclone.conf, a restart is
+    mandatory.
+  - In the check result "the scheme in s3d.yml differs from the answers": you did not replace s3d.yml
+    when changing K and N (section 5).
+  - A "not enough hosts" error in the s3d log: there are fewer hosts with contracts in indexd than N.
+    Reduce N or contact the indexd administrator.
+  - s3d (upstream) does not start or exits right away: check the K of N scheme (3.4): with a recovery
+    probability below 99.99% it refuses to start. It also does not accept the fork's keys in s3d.yml:
+    run install and to "Replace s3d.yml?" answer y.
+  - After a restore the check gives 403 InvalidAccessKeyId: the keys in rclone.conf are not from the
+    restored database. Run install and to "Create a new key pair and replace the record?" answer y.
+  - The service does not start after a failed restore: it was deliberately left on manual start,
+    repeat install --restore.
+
+What to attach when you write about a problem (DO NOT SEND KEYS, PASSWORDS OR THE RECOVERY PHRASE):
+  - the output of the check command;
+  - C:\ProgramData\s3d_desktop\installation.log and s3d_desktop.log;
+  - the s3d log (<data folder>\s3d.log), the drive log (<rclone folder>\rclone-mount.log), and for
+    sync rclone-sync.log and sync-last.json.
+Before sending, make sure the text contains no passwords or keys.
+The logs are written in UTF-8; in Windows PowerShell 5.1 read them with the -Encoding UTF8 parameter.
+
+
+10. Good to know
+----------------
+  1. "rclone sync finished" does not mean "the data is already on the hosts". s3d accepts files into a
+     local buffer and sends them to the network in the background; if there are few files, it may hold
+     them for up to 24 hours. The command .\s3d.exe flush (from the s3d folder) sends everything at
+     once.
+  2. The drive is shared by all users of the computer. The service mounts it as SYSTEM, and full access
+     (read, write, overwrite, delete) is given to SYSTEM, administrators and any authenticated users.
+     If other people work on the computer, do not keep anything private on the drive.
+  3. Sync mode with deletion (y) makes the bucket an exact copy of the folder. A sync with an empty
+     source folder is cancelled in this mode: this protects the bucket from being wiped.
+  4. The recovery phrase, S3 keys and admin API password: do not forward them, do not paste them into
+     chats or emails. Keep the recovery phrase and database copies separately from this computer.
+  5. The s3d_desktop.yml file (program settings) contains no secrets. Secrets are only in s3d.yml (the
+     admin API password) and rclone.conf (S3 keys).
+  6. The program does not check the policy of your indexd: whether a K of N scheme fits is decided by
+     the indexd administrator.
+  7. Data goes to the network in slabs. On a 10 of 30 scheme even a file of a few bytes sends about
+     120 MB (one slab) after flush and uses the storage quota (it is counted by the space occupied on
+     the network). This is most noticeable when very small files are sent often.
+  8. Upstream has no Smart modes and none of the fork's related settings.
