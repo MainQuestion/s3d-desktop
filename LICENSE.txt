@@ -1,0 +1,100 @@
+s3d_desktop license (binary distribution)
+=========================================
+
+Copyright (c) 2026 Dmitry (GitHub: MainQuestion). All rights reserved except as stated below.
+
+1. Permission to use
+   You may use the s3d_desktop program (the "Program") free of charge, for any lawful purpose,
+   including commercial use.
+
+2. Permission to redistribute
+   You may copy and redistribute the Program free of charge, in its original unmodified form, together
+   with this license file.
+
+3. What is not permitted
+   The source code of the Program is not published and is not licensed to you. You may not modify the
+   Program, create derivative works, remove or change this license or the notices, or decompile or
+   reverse-engineer the Program, except where the law gives you that right and does not allow it to
+   be restricted.
+
+4. No warranty
+   THE PROGRAM IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING THE
+   WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. THE AUTHOR IS
+   NOT LIABLE FOR ANY CLAIM, DAMAGE OR LOSS, INCLUDING LOSS OF DATA OR ACCESS TO DATA, ARISING FROM THE
+   USE OF THE PROGRAM.
+
+5. Third-party software
+   The Program downloads and installs s3d, rclone and WinFsp. They are separate programs under their
+   own licenses. The Program also contains open-source libraries, listed in THIRD_PARTY_NOTICES.txt
+   under their own licenses. This license does not change those licenses.
+
+6. If a provision cannot be enforced, the other provisions remain in force.
+
+The Russian and Ukrainian texts below are translations for convenience. If they differ from the
+English text, the English text prevails.
+
+
+Лицензия s3d_desktop (бинарное распространение)
+-----------------------------------------------
+
+Copyright (c) 2026 Dmitry (GitHub: MainQuestion). Все права защищены, кроме указанных ниже.
+
+1. Разрешение на использование
+   Вы можете использовать программу s3d_desktop («Программа») бесплатно, для любых законных целей,
+   включая коммерческое использование.
+
+2. Разрешение на распространение
+   Вы можете копировать и распространять Программу бесплатно, в исходном неизменённом виде, вместе с
+   этим файлом лицензии.
+
+3. Что не разрешено
+   Исходный код Программы не публикуется и вам не лицензируется. Нельзя изменять Программу, создавать
+   производные работы, удалять или менять эту лицензию и уведомления, а также декомпилировать или
+   дизассемблировать Программу, кроме случаев, когда закон даёт вам такое право и не позволяет его
+   ограничить.
+
+4. Отсутствие гарантий
+   ПРОГРАММА ПРЕДОСТАВЛЯЕТСЯ «КАК ЕСТЬ», БЕЗ ГАРАНТИЙ ЛЮБОГО РОДА, ЯВНЫХ ИЛИ ПОДРАЗУМЕВАЕМЫХ, ВКЛЮЧАЯ
+   ГАРАНТИИ ТОВАРНОГО СОСТОЯНИЯ, ПРИГОДНОСТИ ДЛЯ КОНКРЕТНОЙ ЦЕЛИ И ОТСУТСТВИЯ НАРУШЕНИЙ ПРАВ. АВТОР НЕ
+   НЕСЁТ ОТВЕТСТВЕННОСТИ ЗА ИСКИ, УЩЕРБ И ПОТЕРИ, ВКЛЮЧАЯ ПОТЕРЮ ДАННЫХ ИЛИ ДОСТУПА К ДАННЫМ,
+   СВЯЗАННЫЕ С ИСПОЛЬЗОВАНИЕМ ПРОГРАММЫ.
+
+5. Стороннее программное обеспечение
+   Программа загружает и устанавливает s3d, rclone и WinFsp. Это отдельные программы со своими
+   лицензиями. Программа также содержит библиотеки с открытым кодом, перечисленные в
+   THIRD_PARTY_NOTICES.txt, со своими лицензиями. Эта лицензия их не меняет.
+
+6. Если какое-то положение нельзя применить, остальные положения остаются в силе.
+
+
+Ліцензія s3d_desktop (бінарне поширення)
+----------------------------------------
+
+Copyright (c) 2026 Dmitry (GitHub: MainQuestion). Усі права захищено, крім зазначених нижче.
+
+1. Дозвіл на використання
+   Ви можете використовувати програму s3d_desktop («Програма») безкоштовно, для будь-яких законних
+   цілей, включно з комерційним використанням.
+
+2. Дозвіл на поширення
+   Ви можете копіювати й поширювати Програму безкоштовно, у вихідному незміненому вигляді, разом із
+   цим файлом ліцензії.
+
+3. Що не дозволено
+   Вихідний код Програми не публікується і вам не ліцензується. Не можна змінювати Програму,
+   створювати похідні роботи, видаляти чи змінювати цю ліцензію та повідомлення, а також
+   декомпілювати чи дизасемблювати Програму, окрім випадків, коли закон дає вам таке право і не
+   дозволяє його обмежити.
+
+4. Відсутність гарантій
+   ПРОГРАМА НАДАЄТЬСЯ «ЯК Є», БЕЗ ГАРАНТІЙ БУДЬ-ЯКОГО РОДУ, ЯВНИХ АБО НЕЯВНИХ, ВКЛЮЧНО З ГАРАНТІЯМИ
+   ТОВАРНОГО СТАНУ, ПРИДАТНОСТІ ДЛЯ КОНКРЕТНОЇ МЕТИ ТА ВІДСУТНОСТІ ПОРУШЕНЬ ПРАВ. АВТОР НЕ НЕСЕ
+   ВІДПОВІДАЛЬНОСТІ ЗА ПОЗОВИ, ЗБИТКИ І ВТРАТИ, ВКЛЮЧНО З ВТРАТОЮ ДАНИХ АБО ДОСТУПУ ДО ДАНИХ,
+   ПОВ'ЯЗАНІ З ВИКОРИСТАННЯМ ПРОГРАМИ.
+
+5. Стороннє програмне забезпечення
+   Програма завантажує і встановлює s3d, rclone та WinFsp. Це окремі програми зі своїми ліцензіями.
+   Програма також містить бібліотеки з відкритим кодом, перелічені в THIRD_PARTY_NOTICES.txt, зі
+   своїми ліцензіями. Ця ліцензія їх не змінює.
+
+6. Якщо якесь положення не можна застосувати, решта положень залишається чинною.
