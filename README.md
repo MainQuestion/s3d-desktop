@@ -5,7 +5,12 @@
 A console wizard for Windows that sets up access to your indexd (storage on the Sia network) through
 s3d and rclone. You answer a few questions, and the program does the rest.
 
-The program installs the s3d build published at https://github.com/MainQuestion/s3d-smart-autopilot (the newest release, including pre-releases). Its Smart upload and download modes work with the indexd of the same project; with another indexd, s3d behaves in the standard way.
+The program installs one of two s3d builds, as you choose in the wizard:
+
+- **fork** (the default): the s3d published at https://github.com/MainQuestion/s3d-smart-autopilot (the newest release, including pre-releases). Its Smart upload and download modes work with the indexd of the same project; with another indexd, it behaves in the standard way.
+- **upstream**: the original s3d from https://github.com/SiaFoundation/s3d (the newest v0.3 release), for the official indexd, for example sia.storage.
+
+Both are downloaded with checksum verification.
 
 > **Pre-release.** Version 0.1.0 is the first public build. Try it on a separate test machine first and do
 > not make it the only copy of your data.
@@ -24,7 +29,7 @@ Interface languages: English, Russian, Ukrainian.
 ## Requirements
 
 - Windows 10 or Windows Server 2016 or newer, 64-bit; PowerShell as administrator;
-- an account in your indexd, its address and access to its web interface;
+- an account in your indexd (for upstream, the official one, for example sia.storage), its address and access to its web interface;
 - internet access during installation (about 40 MB are downloaded).
 
 ## Quick start
